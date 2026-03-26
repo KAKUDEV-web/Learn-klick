@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn KlickJS v2.0 — Complete Interactive Guide</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍋</text></svg>">
+    <script src="https://cdn.jsdelivr.net/gh/KAKUDEV-web/Klick@main/interpreter-opus.js"></script>
+    <style>
+        /* ==========================================================
+           RESET & FOUNDATIONS
+           ========================================================== */
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg:#08080f;--bg2:#0e0e18;--bg3:#141420;--bg4:#1a1a28;--bg5:#222233;
+            --text:#eeeef5;--text2:#a0a0bb;--text3:#666680;
+            --red:#e94560;--red2:#ff6b81;--green:#00ff88;--blue:#00b4d8;
+            --yellow:#ffd93d;--purple:#b388ff;--orange:#ff9f43;--cyan:#00e5ff;
+            --border:#1f1f33;--border2:#2a2a40;
+            --radius:12px;--radius2:8px;--radius3:16px;
+            --font:'Inter',system-ui,-apple-system,sans-serif;
+            --mono:'JetBrains Mono','Fira Code','Consolas',monospace;
+            --shadow:0 4px 24px rgba(0,0,0,.5);
+            --glow:0 0 40px rgba(233,69,96,.2);
+        }
+        html{scroll-behavior:smooth;font-size:16px;scroll-padding-top:70px}
+        body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+        ::selection{background:var(--red);color:#fff}
+        ::-webkit-scrollbar{width:6px}
+        ::-webkit-scrollbar-track{background:var(--bg2)}
+        ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+        ::-webkit-scrollbar-thumb:hover{background:var(--red)}
+        img{max-width:100%;display:block}
+        a{color:var(--red);text-decoration:none;transition:.2s}
+        a:hover{color:var(--red2)}
+
+        /* ==========================================================
+           READING PROGRESS BAR
+           ========================================================== */
+        #progressBar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow));width:0;z-index:10000;transition:width .15s}
+
+        /* ==========================================================
+           HEADER / NAVBAR
+           ========================================================== */
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(8,8,15,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+        .navbar.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.6)}
+        .nav-inner{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:60px}
+        .nav-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.2rem;letter-spacing:-.5px}
+        .nav-logo .lemon{font-size:1.4rem}
+        .nav-logo span{color:var(--red)}
+        .nav-version{background:var(--red);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:8px;font-weight:700;margin-left:4px}
+        .nav-links{display:flex;gap:6px;align-items:center}
+        .nav-links a{color:var(--text2);font-size:.85rem;padding:6px 12px;border-radius:var(--radius2);transition:.2s;font-weight:500}
+        .nav-links a:hover{color:var(--text);background:var(--bg4)}
+        .nav-links a.active{color:var(--red);background:rgba(233,69,96,.1)}
+        .nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:8px;color:var(--text)}
+        .nav-toggle svg{width:24px;height:24px;fill:currentColor}
+
+        @media(max-width:768px){
+            .nav-links{position:fixed;top:60px;left:0;right:0;bottom:0;background:var(--bg2);flex-direction:column;padding:24px;gap:4px;transform:translateX(-100%);transition:.3s}
+            .nav-links.open{transform:translateX(0)}
+            .nav-links a{font-size:1.1rem;padding:14px 16px;width:100%;border-bottom:1px solid var(--border)}
+            .nav-toggle{display:block}
+        }
+
+        /* ==========================================================
+           SECTION COMMONS
+           ========================================================== */
+        .section{padding:80px 20px}
+        .section:nth-child(even){background:var(--bg2)}
+        .container{max-width:860px;margin:0 auto}
+        .section-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg4);border:1px solid var(--border);padding:6px 14px;border-radius:50px;font-size:.78rem;color:var(--text2);margin-bottom:16px}
+        .section-badge .dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+        .section-title{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.2;margin-bottom:12px;letter-spacing:-.5px}
+        .section-sub{color:var(--text2);font-size:clamp(.95rem,2vw,1.15rem);max-width:600px;margin-bottom:40px}
+        .highlight{color:var(--red);font-weight:700}
+        .center{text-align:center;display:flex;flex-direction:column;align-items:center}
+
+        /* ==========================================================
+           HERO
+           ========================================================== */
+        .hero{padding:140px 20px 100px;text-align:center;position:relative;overflow:hidden}
+        .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center top,rgba(233,69,96,.12) 0%,transparent 60%);pointer-events:none}
+        .hero-title{font-size:clamp(2.2rem,7vw,4rem);font-weight:900;letter-spacing:-1px;line-height:1.1;margin-bottom:20px}
+        .hero-title .wave{display:inline-block;animation:wave 2.5s infinite}
+        @keyframes wave{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(10deg)}}
+        .hero-desc{font-size:clamp(1rem,2.5vw,1.2rem);color:var(--text2);max-width:580px;margin:0 auto 36px}
+        .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:var(--radius);font-weight:700;font-size:.95rem;border:none;cursor:pointer;transition:.25s}
+        .btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:var(--glow)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(233,69,96,.35);color:#fff}
+        .btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border2)}
+        .btn-outline:hover{border-color:var(--red);color:var(--red)}
+        .hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+        .hero-stat{text-align:center}
+        .hero-stat-num{font-size:1.8rem;font-weight:800;color:var(--red)}
+        .hero-stat-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+
+        /* ==========================================================
+           FEATURE CARDS
+           ========================================================== */
+        .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+        .feature-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);padding:28px;transition:.3s;position:relative;overflow:hidden}
+        .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--orange));opacity:0;transition:.3s}
+        .feature-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--shadow)}
+        .feature-card:hover::before{opacity:1}
+        .feature-icon{font-size:2rem;margin-bottom:14px;display:block}
+        .feature-title{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+        .feature-desc{font-size:.88rem;color:var(--text3);line-height:1.6}
+
+        /* ==========================================================
+           CODE BLOCKS
+           ========================================================== */
+        .code-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:20px 0;position:relative}
+        .code-header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)}
+        .code-lang{font-size:.7rem;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:6px}
+        .code-lang::before{content:'';width:8px;height:8px;background:var(--red);border-radius:50%}
+        .code-copy{background:var(--bg4);border:1px solid var(--border);color:var(--text3);padding:4px 12px;border-radius:6px;font-size:.72rem;cursor:pointer;transition:.2s;font-family:var(--font)}
+        .code-copy:hover{background:var(--red);color:#fff;border-color:var(--red)}
+        .code-copy.copied{background:var(--green);color:#000;border-color:var(--green)}
+        .code-body{padding:20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+        .code-body pre{margin:0;font-family:var(--mono);font-size:.85rem;line-height:1.8;color:#9cdcfe;white-space:pre;tab-size:2}
+        /* Syntax Colors */
+        .ck{color:#c586c0} /* keyword */
+        .cs{color:#ce9178} /* string */
+        .cn{color:#b5cea8} /* number */
+        .cc{color:#6a9955;font-style:italic} /* comment */
+        .cp{color:#9cdcfe} /* property */
+        .cf{color:#dcdcaa} /* function */
+        .ct{color:#4ec9b0} /* type */
+
+        /* Inline code */
+        code:not(pre code){background:var(--bg4);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.82em;color:var(--red)}
+
+        /* ==========================================================
+           STEP-BY-STEP LESSONS
+           ========================================================== */
+        .lesson{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);margin-bottom:20px;overflow:hidden;transition:.3s}
+        .lesson:hover{border-color:var(--border2)}
+        .lesson-header{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;user-select:none;transition:.15s}
+        .lesson-header:hover{background:var(--bg4)}
+        .lesson-num{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;font-size:.85rem;flex-shrink:0;background:linear-gradient(135deg,var(--red),var(--orange));color:#fff}
+        .lesson-info{flex:1}
+        .lesson-title{font-weight:700;font-size:1.05rem}
+        .lesson-meta{font-size:.78rem;color:var(--text3);display:flex;gap:12px;margin-top:2px}
+        .lesson-arrow{color:var(--text3);transition:.3s;font-size:1.2rem}
+        .lesson.open .lesson-arrow{transform:rotate(180deg);color:var(--red)}
+        .lesson-body{display:none;padding:0 24px 24px;border-top:1px solid var(--border)}
+        .lesson.open .lesson-body{display:block}
+        .lesson-body p{color:var(--text2);margin:16px 0;font-size:.95rem}
+        .lesson-body h4{font-size:1rem;margin:24px 0 8px;color:var(--yellow)}
+
+        /* ==========================================================
+           COMMAND REFERENCE TABLE
+           ========================================================== */
+        .ref-group{margin-bottom:40px}
+        .ref-group-title{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+        .ref-group-icon{font-size:1.4rem}
+        .ref-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px}
+        .ref-table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:500px}
+        .ref-table th{background:var(--bg4);padding:12px 16px;text-align:left;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);border-bottom:2px solid var(--border)}
+        .ref-table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+        .ref-table tr:hover td{background:rgba(233,69,96,.03)}
+        .ref-table td:first-child{font-family:var(--mono);color:var(--green);font-size:.82rem;white-space:nowrap}
+        .ref-table td:nth-child(2){color:var(--text2)}
+        .ref-table td:nth-child(3){font-family:var(--mono);color:var(--cyan);font-size:.8rem}
+
+        /* ==========================================================
+           CALLOUTS / TIPS
+           ========================================================== */
+        .callout{display:flex;gap:14px;padding:18px 20px;border-radius:var(--radius);margin:20px 0;align-items:flex-start}
+        .callout-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px}
+        .callout-body{flex:1}
+        .callout-title{font-weight:700;font-size:.95rem;margin-bottom:4px}
+        .callout-text{font-size:.88rem;color:var(--text2);margin:0}
+        .callout-tip{background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2)}
+        .callout-tip .callout-title{color:var(--green)}
+        .callout-warn{background:rgba(255,217,61,.06);border:1px solid rgba(255,217,61,.2)}
+        .callout-warn .callout-title{color:var(--yellow)}
+        .callout-info{background:rgba(0,180,216,.06);border:1px solid rgba(0,180,216,.2)}
+        .callout-info .callout-title{color:var(--blue)}
+        .callout-danger{background:rgba(233,69,96,.06);border:1px solid rgba(233,69,96,.2)}
+        .callout-danger .callout-title{color:var(--red)}
+
+        /* ==========================================================
+           ANIMATION SHOWCASE
+           ========================================================== */
+        .anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+        .anim-item{background:var(--bg4);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 8px;text-align:center;cursor:pointer;transition:.2s;user-select:none}
+        .anim-item:hover{border-color:var(--red);background:var(--bg5)}
+        .anim-item:active{transform:scale(.95)}
+        .anim-emoji{font-size:1.8rem;margin-bottom:6px;display:inline-block;transition:.3s}
+        .anim-name{font-family:var(--mono);font-size:.7rem;color:var(--green)}
+
+        /* ==========================================================
+           SOUND SHOWCASE
+           ========================================================== */
+        .sound-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+        .sound-item{background:var(--bg4);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 6px;text-align:center;cursor:pointer;transition:.2s}
+        .sound-item:hover{border-color:var(--blue);background:var(--bg5)}
+        .sound-item:active{transform:scale(.92)}
+        .sound-emoji{font-size:1.3rem;margin-bottom:4px}
+        .sound-name{font-family:var(--mono);font-size:.68rem;color:var(--blue)}
+
+        /* ==========================================================
+           TYPO MAP
+           ========================================================== */
+        .typo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+        .typo-item{background:var(--bg4);padding:8px 12px;border-radius:var(--radius2);font-family:var(--mono);font-size:.78rem;display:flex;align-items:center;gap:8px}
+        .typo-wrong{color:var(--red);text-decoration:line-through;opacity:.7}
+        .typo-arrow{color:var(--text3);font-size:.7rem}
+        .typo-right{color:var(--green)}
+
+        /* ==========================================================
+           CHEATSHEET
+           ========================================================== */
+        .cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+        .cheat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+        .cheat-title{color:var(--red);font-weight:700;font-size:.9rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+        .cheat-list{list-style:none}
+        .cheat-list li{font-family:var(--mono);font-size:.78rem;padding:5px 0;color:var(--green);border-bottom:1px solid var(--border)}
+        .cheat-list li:last-child{border-bottom:none}
+        .cheat-list li span{color:var(--text3);font-family:var(--font);margin-left:6px;font-size:.75rem}
+
+        /* ==========================================================
+           INTERACTIVE PLAYGROUND (EMBEDDED)
+           ========================================================== */
+        .playground-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);overflow:hidden}
+        .playground-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--bg4);border-bottom:1px solid var(--border)}
+        .playground-title{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px}
+        .playground-run{background:var(--red);color:#fff;border:none;padding:8px 20px;border-radius:var(--radius2);font-weight:700;font-size:.85rem;cursor:pointer;transition:.2s;font-family:var(--font)}
+        .playground-run:hover{background:var(--red2);transform:translateY(-1px)}
+        .playground-body{display:grid;grid-template-columns:1fr 1fr;min-height:320px}
+        @media(max-width:640px){.playground-body{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+        .playground-editor{border-right:1px solid var(--border)}
+        .playground-editor textarea{width:100%;height:100%;min-height:300px;background:transparent;border:none;color:#9cdcfe;font-family:var(--mono);font-size:.82rem;line-height:1.7;padding:16px;resize:none;outline:none}
+        .playground-preview iframe{width:100%;height:100%;min-height:300px;border:none;background:#fff}
+
+        /* ==========================================================
+           FULL EXAMPLES
+           ========================================================== */
+        .example-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);overflow:hidden;margin-bottom:24px}
+        .example-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg4);border-bottom:1px solid var(--border)}
+        .example-title{font-weight:700;display:flex;align-items:center;gap:10px}
+        .example-badge{font-size:.65rem;padding:3px 8px;border-radius:8px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+        .badge-easy{background:rgba(0,255,136,.15);color:var(--green)}
+        .badge-medium{background:rgba(255,217,61,.15);color:var(--yellow)}
+        .badge-hard{background:rgba(233,69,96,.15);color:var(--red)}
+        .example-desc{padding:16px 20px;color:var(--text2);font-size:.92rem;border-bottom:1px solid var(--border)}
+
+        /* ==========================================================
+           SEARCH
+           ========================================================== */
+        .search-wrap{position:relative;margin-bottom:32px}
+        .search-input{width:100%;padding:16px 20px 16px 50px;background:var(--bg3);border:2px solid var(--border);border-radius:var(--radius3);color:var(--text);font-size:1rem;outline:none;transition:.2s;font-family:var(--font)}
+        .search-input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(233,69,96,.1)}
+        .search-input::placeholder{color:var(--text3)}
+        .search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:1.2rem;color:var(--text3)}
+
+        /* ==========================================================
+           TOC (Table of Contents)
+           ========================================================== */
+        .toc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);padding:24px;margin-bottom:40px}
+        .toc-title{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+        .toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
+        .toc-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius2);transition:.15s;color:var(--text2);font-size:.88rem}
+        .toc-item:hover{background:var(--bg4);color:var(--text);text-decoration:none}
+        .toc-item .toc-num{color:var(--red);font-weight:700;font-size:.8rem;min-width:20px}
+
+        /* ==========================================================
+           BACK TO TOP
+           ========================================================== */
+        .btt{position:fixed;bottom:24px;right:24px;width:48px;height:48px;background:var(--red);color:#fff;border:none;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:.3s;box-shadow:var(--shadow);font-size:1.2rem;z-index:900;display:flex;align-items:center;justify-content:center}
+        .btt.show{opacity:1;visibility:visible}
+        .btt:hover{transform:translateY(-3px);box-shadow:var(--glow)}
+
+        /* ==========================================================
+           FOOTER
+           ========================================================== */
+        .footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 20px;text-align:center}
+        .footer-logo{font-size:2.5rem;margin-bottom:12px}
+        .footer-text{color:var(--text3);font-size:.9rem;margin-bottom:16px;max-width:500px;margin-left:auto;margin-right:auto}
+        .footer-links{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+        .footer-links a{color:var(--text2);font-size:.85rem}
+        .footer-links a:hover{color:var(--red)}
+        .footer-credit{color:var(--text3);font-size:.78rem;padding-top:20px;border-top:1px solid var(--border)}
+
+        /* ==========================================================
+           DIVIDER
+           ========================================================== */
+        .divider{display:flex;align-items:center;gap:16px;margin:40px 0;color:var(--text3);font-size:.8rem;text-transform:uppercase;letter-spacing:2px}
+        .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+        /* ==========================================================
+           TAGS
+           ========================================================== */
+        .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:600;margin:2px}
+        .tag-new{background:rgba(0,255,136,.15);color:var(--green)}
+        .tag-core{background:rgba(0,180,216,.15);color:var(--blue)}
+        .tag-fun{background:rgba(179,136,255,.15);color:var(--purple)}
+    </style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progressBar"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="#" class="nav-logo"><span class="lemon">🍋</span> <span>Klick</span>JS <span class="nav-version">v2.0</span></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <a href="#intro">Intro</a>
+            <a href="#start">Start</a>
+            <a href="#lessons">Lessons</a>
+            <a href="#reference">Reference</a>
+            <a href="#animations">Animations</a>
+            <a href="#sounds">Sounds</a>
+            <a href="#typos">Typos</a>
+            <a href="#examples">Examples</a>
+            <a href="#playground">Playground</a>
+            <a href="#cheatsheet">Cheatsheet</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+    <div class="container center">
+        <div class="section-badge"><span class="dot"></span> Open Source & Free Forever</div>
+        <h1 class="hero-title">
+            <span class="wave">🍋</span> Learn <span class="highlight">KlickJS</span>
+        </h1>
+        <p class="hero-desc">The programming language that reads like English. Build interactive websites without complexity. Zero experience required.</p>
+        <div class="hero-btns">
+            <a href="#start" class="btn btn-primary">🚀 Start Learning</a>
+            <a href="#playground" class="btn btn-outline">💻 Try Playground</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat"><div class="hero-stat-num">70+</div><div class="hero-stat-label">Commands</div></div>
+            <div class="hero-stat"><div class="hero-stat-num">22</div><div class="hero-stat-label">Animations</div></div>
+            <div class="hero-stat"><div class="hero-stat-num">17</div><div class="hero-stat-label">Sounds</div></div>
+            <div class="hero-stat"><div class="hero-stat-num">100+</div><div class="hero-stat-label">Typo Fixes</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     WHAT IS KLICKJS
+     ============================================================ -->
+<section class="section" id="intro">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Chapter 1</div>
+        <h2 class="section-title">What is <span class="highlight">KlickJS</span>?</h2>
+        <p class="section-sub">A revolutionary Natural Language DOM Interpreter created by <strong>Animesh Bora</strong> (<strong>@kaku_dev</strong>). It lets you code websites using plain English sentences.</p>
+        <div class="features-grid">
+            <div class="feature-card"><span class="feature-icon">🗣️</span><h4 class="feature-title">Plain English Commands</h4><p class="feature-desc">Write <code>add button "Click Me"</code> instead of <code>&lt;button&gt;Click Me&lt;/button&gt;</code></p></div>
+            <div class="feature-card"><span class="feature-icon">🍋</span><h4 class="feature-title">The Leamon Rule</h4><p class="feature-desc">Hyper-forgiving parser auto-corrects 100+ common typos. Never crashes on mistakes.</p></div>
+            <div class="feature-card"><span class="feature-icon">⚡</span><h4 class="feature-title">Instant Results</h4><p class="feature-desc">See changes in real-time. No compiling, no build tools, no terminal commands.</p></div>
+            <div class="feature-card"><span class="feature-icon">🔊</span><h4 class="feature-title">17 Built-in Sounds</h4><p class="feature-desc">Beep, ding, pop, laser, coin, explosion — just write <code>play sound ding</code></p></div>
+            <div class="feature-card"><span class="feature-icon">🎬</span><h4 class="feature-title">22 Animations</h4><p class="feature-desc">Shake, bounce, pulse, tada, jello, heartbeat — one command: <code>animate "id" shake</code></p></div>
+            <div class="feature-card"><span class="feature-icon">🌐</span><h4 class="feature-title">Fetch Internet Data</h4><p class="feature-desc">Pull jokes, advice, or any API data with <code>get joke into "display"</code></p></div>
+            <div class="feature-card"><span class="feature-icon">💾</span><h4 class="feature-title">Save & Load Data</h4><p class="feature-desc">Persist data across page refreshes using simple save/load commands.</p></div>
+            <div class="feature-card"><span class="feature-icon">🔁</span><h4 class="feature-title">Loops & Timers</h4><p class="feature-desc">Repeat actions with <code>repeat 5 times</code> or <code>every 2 seconds</code></p></div>
+            <div class="feature-card"><span class="feature-icon">🎨</span><h4 class="feature-title">Flexbox Layouts</h4><p class="feature-desc">Create rows and columns using <code>make a row:</code> with indented children.</p></div>
+        </div>
+
+        <div class="callout callout-info mt-3">
+            <span class="callout-icon">💡</span>
+            <div class="callout-body">
+                <div class="callout-title">Who is KlickJS for?</div>
+                <p class="callout-text">Complete beginners, children learning to code, educators, rapid prototypers, and even AI systems that need to generate simple web UIs quickly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     QUICK START
+     ============================================================ -->
+<section class="section" id="start">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Chapter 2</div>
+        <h2 class="section-title">Quick Start <span class="highlight">Guide</span></h2>
+        <p class="section-sub">From zero to a working interactive app in under 5 minutes.</p>
+
+        <div class="callout callout-warn">
+            <span class="callout-icon">📌</span>
+            <div class="callout-body">
+                <div class="callout-title">Key Rules to Remember</div>
+                <p class="callout-text">1. One command per line.<br>2. Block commands end with a colon <code>:</code><br>3. Indented lines belong to the block above them (use 2 spaces).<br>4. Comments start with <code>//</code> or <code>#</code><br>5. Strings go inside <code>"double quotes"</code></p>
+            </div>
+        </div>
+
+        <h3 class="mb-2 mt-4">Your First Program</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">KlickJS — Hello World</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div>
+            <div class="code-body"><pre>
+<span class="cc">// Step 1: Create a page</span>
+<span class="ck">make page titled</span> <span class="cs">"My First App"</span>
+<span class="ck">paint background to</span> <span class="cs">#1a1a2e</span>
+
+<span class="cc">// Step 2: Add content</span>
+<span class="ck">add text</span> <span class="cs">"👋 Hello, World!"</span> <span class="ck">named</span> <span class="cs">"greeting"</span>
+<span class="ck">set color to</span> <span class="cs">#e94560</span>
+<span class="ck">set font size to</span> <span class="cn">48</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">40</span>
+
+<span class="cc">// Step 3: Add a button</span>
+<span class="ck">add button</span> <span class="cs">"Click Me!"</span> <span class="ck">named</span> <span class="cs">"btn"</span>
+<span class="ck">at center</span>
+
+<span class="cc">// Step 4: Make it interactive</span>
+<span class="ck">if</span> <span class="cs">"btn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">change</span> <span class="cs">"greeting"</span> <span class="ck">to</span> <span class="cs">"🎉 You clicked!"</span>
+  <span class="ck">animate</span> <span class="cs">"greeting"</span> <span class="cp">tada</span>
+  <span class="ck">play sound</span> <span class="cp">success</span></pre>
+            </div>
+        </div>
+
+        <div class="callout callout-tip">
+            <span class="callout-icon">✨</span>
+            <div class="callout-body">
+                <div class="callout-title">The "Last Element" Rule</div>
+                <p class="callout-text">Styling commands like <code>set color to</code>, <code>set font size to</code>, <code>at center</code> and <code>move down</code> automatically apply to the <strong>most recently created element</strong>. No need to specify IDs every time!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     INTERACTIVE LESSONS
+     ============================================================ -->
+<section class="section" id="lessons">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Chapter 3</div>
+        <h2 class="section-title">Interactive <span class="highlight">Lessons</span></h2>
+        <p class="section-sub">Master every concept step by step. Click to expand each lesson.</p>
+
+        <!-- Lesson 1 -->
+        <div class="lesson open" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">1</div>
+                <div class="lesson-info"><div class="lesson-title">Page Setup & Background</div><div class="lesson-meta"><span>⏱ 2 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Every KlickJS program starts by creating a page. This sets the title and clears any previous content.</p>
+                <h4>Commands Covered</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Create a page</span>
+<span class="ck">make page titled</span> <span class="cs">"My Website"</span>
+
+<span class="cc">// Set background color (many ways!)</span>
+<span class="ck">paint background to</span> <span class="cs">#1a1a2e</span>
+<span class="ck">set background to</span> <span class="cs">darkblue</span>
+<span class="ck">paint background with color</span> <span class="cs">rgb(26,26,46)</span>
+
+<span class="cc">// Even gradients work!</span>
+<span class="ck">paint background to</span> <span class="cs">linear-gradient(135deg, #1a1a2e, #e94560)</span></pre></div></div>
+                <div class="callout callout-tip"><span class="callout-icon">💡</span><div class="callout-body"><div class="callout-title">Color Formats</div><p class="callout-text">KlickJS accepts: color names (<code>red</code>), hex codes (<code>#ff0000</code>), rgb (<code>rgb(255,0,0)</code>), and even CSS gradients.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 2 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">2</div>
+                <div class="lesson-info"><div class="lesson-title">Adding Text, Buttons & Inputs</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>The building blocks of any app. Learn to add content elements to your page.</p>
+                <h4>Text Elements</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Basic text</span>
+<span class="ck">add text</span> <span class="cs">"Hello World"</span> <span class="ck">named</span> <span class="cs">"greeting"</span>
+
+<span class="cc">// Text without ID (styling still works via Last Element Rule)</span>
+<span class="ck">add text</span> <span class="cs">"Just some text"</span></pre></div></div>
+                <h4>Buttons</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">add button</span> <span class="cs">"Submit"</span> <span class="ck">named</span> <span class="cs">"submitBtn"</span>
+<span class="ck">add button</span> <span class="cs">"🚀 Launch"</span> <span class="ck">named</span> <span class="cs">"launchBtn"</span>
+<span class="ck">add button</span> <span class="cs">"❌ Cancel"</span> <span class="ck">named</span> <span class="cs">"cancelBtn"</span></pre></div></div>
+                <h4>Input Fields</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Default text input</span>
+<span class="ck">add input named</span> <span class="cs">"username"</span>
+
+<span class="cc">// Specific types</span>
+<span class="ck">add input named</span> <span class="cs">"email"</span> <span class="ck">type</span> <span class="cp">email</span>
+<span class="ck">add input named</span> <span class="cs">"age"</span> <span class="ck">type</span> <span class="cp">number</span>
+<span class="ck">add input named</span> <span class="cs">"pass"</span> <span class="ck">type</span> <span class="cp">password</span>
+<span class="ck">add input named</span> <span class="cs">"bday"</span> <span class="ck">type</span> <span class="cp">date</span></pre></div></div>
+                <h4>Other Elements</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">add image</span> <span class="cs">"https://picsum.photos/400/200"</span> <span class="ck">named</span> <span class="cs">"photo"</span>
+<span class="ck">add canvas named</span> <span class="cs">"drawing"</span>
+<span class="ck">add line</span>
+<span class="ck">add space</span> <span class="cn">40</span></pre></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 3 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">3</div>
+                <div class="lesson-info"><div class="lesson-title">Styling Elements</div><div class="lesson-meta"><span>⏱ 4 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Style your elements with colors, sizes, borders, and more using simple English.</p>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">add text</span> <span class="cs">"Styled Box"</span> <span class="ck">named</span> <span class="cs">"box"</span>
+
+<span class="cc">// Colors</span>
+<span class="ck">set color to</span> <span class="cs">white</span>
+<span class="ck">set background of</span> <span class="cs">"box"</span> <span class="ck">to</span> <span class="cs">#e94560</span>
+
+<span class="cc">// Size</span>
+<span class="ck">set font size to</span> <span class="cn">24</span>
+<span class="ck">set width to</span> <span class="cn">300</span>
+<span class="ck">set height to</span> <span class="cn">100</span>
+
+<span class="cc">// Border & Rounding</span>
+<span class="ck">set border to</span> <span class="cs">3px solid gold</span>
+<span class="ck">set radius to</span> <span class="cn">16</span>
+
+<span class="cc">// Spacing</span>
+<span class="ck">set padding to</span> <span class="cn">20</span>
+<span class="ck">set margin to</span> <span class="cn">10</span>
+
+<span class="cc">// Transparency (0 to 1)</span>
+<span class="ck">set opacity to</span> <span class="cn">0.8</span></pre></div></div>
+                <div class="callout callout-info"><span class="callout-icon">ℹ️</span><div class="callout-body"><div class="callout-title">Numbers = Pixels</div><p class="callout-text">When you write <code>set font size to 24</code>, KlickJS automatically adds <code>px</code>. You can also write <code>2em</code> or <code>50%</code> for relative sizes.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 4 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">4</div>
+                <div class="lesson-info"><div class="lesson-title">Positioning & Layout</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Control where elements appear on the page.</p>
+                <h4>Basic Positioning</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">at center</span>                 <span class="cc">// Center horizontally</span>
+<span class="ck">move down</span> <span class="cn">30</span>             <span class="cc">// Add space below</span>
+<span class="ck">move up</span> <span class="cn">20</span>               <span class="cc">// Add space above</span>
+<span class="ck">move left</span> <span class="cn">10</span>             <span class="cc">// Push right</span>
+<span class="ck">move right</span> <span class="cn">15</span>            <span class="cc">// Push left</span>
+<span class="ck">fullscreen</span>               <span class="cc">// Fill entire screen</span></pre></div></div>
+                <h4>Flex Layouts (Rows & Columns)</h4>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Side-by-side layout</span>
+<span class="ck">make a row:</span>
+  <span class="ck">add button</span> <span class="cs">"Left"</span> <span class="ck">named</span> <span class="cs">"b1"</span>
+  <span class="ck">add button</span> <span class="cs">"Center"</span> <span class="ck">named</span> <span class="cs">"b2"</span>
+  <span class="ck">add button</span> <span class="cs">"Right"</span> <span class="ck">named</span> <span class="cs">"b3"</span>
+
+<span class="cc">// Vertical stack</span>
+<span class="ck">make a column:</span>
+  <span class="ck">add text</span> <span class="cs">"Item 1"</span>
+  <span class="ck">add text</span> <span class="cs">"Item 2"</span>
+  <span class="ck">add text</span> <span class="cs">"Item 3"</span></pre></div></div>
+                <div class="callout callout-tip"><span class="callout-icon">💡</span><div class="callout-body"><div class="callout-title">Indentation = Belonging</div><p class="callout-text">Elements indented under <code>make a row:</code> are placed inside that row. Un-indent to exit the row.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 5 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">5</div>
+                <div class="lesson-info"><div class="lesson-title">Variables & Math</div><div class="lesson-meta"><span>⏱ 4 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Store values, do math, and read user input dynamically.</p>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Creating variables</span>
+<span class="ck">remember</span> <span class="cp">score</span> <span class="ck">as</span> <span class="cn">0</span>
+<span class="ck">remember</span> <span class="cp">name</span> <span class="ck">as</span> <span class="cs">"Player 1"</span>
+
+<span class="cc">// Math operations</span>
+<span class="ck">add</span> <span class="cn">10</span> <span class="ck">to</span> <span class="cp">score</span>          <span class="cc">// score = 10</span>
+<span class="ck">subtract</span> <span class="cn">3</span> <span class="ck">from</span> <span class="cp">score</span>     <span class="cc">// score = 7</span>
+
+<span class="cc">// Reading input values</span>
+<span class="ck">add input named</span> <span class="cs">"num1"</span> <span class="ck">type</span> <span class="cp">number</span>
+<span class="ck">add input named</span> <span class="cs">"num2"</span> <span class="ck">type</span> <span class="cp">number</span>
+
+<span class="cc">// Calculate and display</span>
+<span class="ck">change</span> <span class="cs">"result"</span> <span class="ck">to</span> <span class="ck">value of</span> <span class="cs">"num1"</span> + <span class="ck">value of</span> <span class="cs">"num2"</span>
+
+<span class="cc">// String joining</span>
+<span class="ck">change</span> <span class="cs">"display"</span> <span class="ck">to</span> <span class="cs">"Score: "</span> + <span class="cp">score</span></pre></div></div>
+                <div class="callout callout-info"><span class="callout-icon">🔢</span><div class="callout-body"><div class="callout-title">Math Operators</div><p class="callout-text">KlickJS supports: <code>+</code> (add), <code>-</code> (subtract), <code>*</code> (multiply), <code>/</code> (divide). The evaluator automatically detects numbers vs. strings.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 6 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">6</div>
+                <div class="lesson-info"><div class="lesson-title">Events & Interactivity</div><div class="lesson-meta"><span>⏱ 5 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Make your app respond to clicks, key presses, taps, swipes, and more.</p>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Click events (two syntaxes)</span>
+<span class="ck">if</span> <span class="cs">"btn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">change</span> <span class="cs">"text"</span> <span class="ck">to</span> <span class="cs">"Clicked!"</span>
+
+<span class="ck">when</span> <span class="cs">"btn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">play sound</span> <span class="cp">pop</span>
+
+<span class="cc">// Keyboard events</span>
+<span class="ck">when key</span> <span class="cs">" "</span> <span class="ck">is pressed:</span>
+  <span class="ck">animate</span> <span class="cs">"player"</span> <span class="cp">jump</span>
+
+<span class="ck">when key pressed</span> <span class="cs">"Enter"</span><span class="ck">:</span>
+  <span class="ck">play sound</span> <span class="cp">ding</span>
+
+<span class="cc">// Touch events</span>
+<span class="ck">when screen is tapped then:</span>
+  <span class="ck">animate</span> <span class="cs">"box"</span> <span class="cp">pulse</span>
+
+<span class="ck">when anywhere is clicked then:</span>
+  <span class="ck">play sound</span> <span class="cp">click</span>
+
+<span class="cc">// Swipe gestures (mobile)</span>
+<span class="ck">when swipe right:</span>
+  <span class="ck">change</span> <span class="cs">"status"</span> <span class="ck">to</span> <span class="cs">"Swiped right!"</span>
+
+<span class="cc">// Hover events</span>
+<span class="ck">when</span> <span class="cs">"btn"</span> <span class="ck">is hovered then:</span>
+  <span class="ck">animate</span> <span class="cs">"btn"</span> <span class="cp">pulse</span>
+
+<span class="cc">// Input change events</span>
+<span class="ck">when</span> <span class="cs">"textInput"</span> <span class="ck">changes then:</span>
+  <span class="ck">change</span> <span class="cs">"preview"</span> <span class="ck">to</span> <span class="ck">value of</span> <span class="cs">"textInput"</span>
+
+<span class="cc">// Page load</span>
+<span class="ck">when page loads then:</span>
+  <span class="ck">animate</span> <span class="cs">"title"</span> <span class="cp">fade in</span></pre></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 7 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">7</div>
+                <div class="lesson-info"><div class="lesson-title">Content Manipulation & Visibility</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Change text/value</span>
+<span class="ck">change</span> <span class="cs">"title"</span> <span class="ck">to</span> <span class="cs">"New Title"</span>
+
+<span class="cc">// Append text</span>
+<span class="ck">append</span> <span class="cs">" - Updated!"</span> <span class="ck">to</span> <span class="cs">"title"</span>
+
+<span class="cc">// Clear content</span>
+<span class="ck">clear</span> <span class="cs">"title"</span>
+
+<span class="cc">// Show/Hide/Toggle</span>
+<span class="ck">hide</span> <span class="cs">"secretPanel"</span>
+<span class="ck">show</span> <span class="cs">"secretPanel"</span>
+<span class="ck">toggle</span> <span class="cs">"secretPanel"</span>
+
+<span class="cc">// Focus an input</span>
+<span class="ck">focus on</span> <span class="cs">"searchInput"</span>
+
+<span class="cc">// Scroll</span>
+<span class="ck">scroll to top</span>
+<span class="ck">scroll to</span> <span class="cs">"footer"</span></pre></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 8 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">8</div>
+                <div class="lesson-info"><div class="lesson-title">Animations (22 Built-in)</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-fun">Fun</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Apply to specific element</span>
+<span class="ck">animate</span> <span class="cs">"title"</span> <span class="cp">shake</span>
+<span class="ck">animate</span> <span class="cs">"box"</span> <span class="cp">bounce</span>
+
+<span class="cc">// Apply to last element</span>
+<span class="ck">animate</span> <span class="cp">pulse</span>
+
+<span class="cc">// Stop animation</span>
+<span class="ck">stop animation on</span> <span class="cs">"title"</span></pre></div></div>
+                <p>All 22 animations you can use:</p>
+                <div class="anim-grid" id="animGrid"></div>
+            </div>
+        </div>
+
+        <!-- Lesson 9 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">9</div>
+                <div class="lesson-info"><div class="lesson-title">Sound Effects (17 Built-in)</div><div class="lesson-meta"><span>⏱ 2 min</span><span class="tag tag-fun">Fun</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Built-in sounds (no files needed!)</span>
+<span class="ck">play sound</span> <span class="cp">beep</span>
+<span class="ck">play sound</span> <span class="cp">ding</span>
+<span class="ck">play sound</span> <span class="cp">coin</span>
+
+<span class="cc">// Play from URL</span>
+<span class="ck">play sound</span> <span class="cs">"https://example.com/sound.mp3"</span>
+
+<span class="cc">// Stop all sounds</span>
+<span class="ck">stop all sounds</span></pre></div></div>
+                <p>Click to hear all 17 sounds:</p>
+                <div class="sound-grid" id="soundGrid"></div>
+            </div>
+        </div>
+
+        <!-- Lesson 10 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">10</div>
+                <div class="lesson-info"><div class="lesson-title">Loops, Timers & Delays</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-new">New</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Repeat X times</span>
+<span class="ck">repeat</span> <span class="cn">5</span> <span class="ck">times:</span>
+  <span class="ck">add text</span> <span class="cs">"Item"</span>
+  <span class="ck">move down</span> <span class="cn">5</span>
+
+<span class="cc">// Run every X seconds (loop forever)</span>
+<span class="ck">every</span> <span class="cn">2</span> <span class="ck">seconds:</span>
+  <span class="ck">animate</span> <span class="cs">"heart"</span> <span class="cp">pulse</span>
+
+<span class="cc">// Delay then execute</span>
+<span class="ck">wait</span> <span class="cn">3</span> <span class="ck">seconds then:</span>
+  <span class="ck">change</span> <span class="cs">"msg"</span> <span class="ck">to</span> <span class="cs">"3 seconds passed!"</span>
+
+<span class="cc">// Alternative delay syntax</span>
+<span class="ck">after</span> <span class="cn">5</span> <span class="ck">seconds do:</span>
+  <span class="ck">hide</span> <span class="cs">"splash"</span></pre></div></div>
+                <div class="callout callout-warn"><span class="callout-icon">⚠️</span><div class="callout-body"><div class="callout-title">Loop Variable</div><p class="callout-text">Inside <code>repeat X times:</code>, you can use the variable <code>i</code> (starts at 1) and <code>index</code> (starts at 0) to track which iteration you're on.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 11 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">11</div>
+                <div class="lesson-info"><div class="lesson-title">Save & Load (localStorage)</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-new">New</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Persist data across page refreshes. Perfect for scores, preferences, and user data.</p>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Save a value</span>
+<span class="ck">save</span> <span class="cs">"42"</span> <span class="ck">as</span> <span class="cs">"highScore"</span>
+
+<span class="cc">// Save from an element</span>
+<span class="ck">save</span> <span class="ck">value of</span> <span class="cs">"scoreDisplay"</span> <span class="ck">as</span> <span class="cs">"highScore"</span>
+
+<span class="cc">// Load into an element</span>
+<span class="ck">load</span> <span class="cs">"highScore"</span> <span class="ck">into</span> <span class="cs">"scoreDisplay"</span>
+
+<span class="cc">// Delete saved data</span>
+<span class="ck">clear saved</span> <span class="cs">"highScore"</span>
+<span class="ck">clear all saved</span></pre></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 12 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">12</div>
+                <div class="lesson-info"><div class="lesson-title">API Fetching (Internet Data)</div><div class="lesson-meta"><span>⏱ 3 min</span><span class="tag tag-new">New</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <p>Pull live data from the internet without understanding fetch(), promises, or async/await.</p>
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// Built-in APIs (no URL needed!)</span>
+<span class="ck">get joke into</span> <span class="cs">"jokeDisplay"</span>
+<span class="ck">get advice into</span> <span class="cs">"adviceDisplay"</span>
+
+<span class="cc">// Custom API URL</span>
+<span class="ck">get data from</span> <span class="cs">"https://api.example.com/data"</span> <span class="ck">into</span> <span class="cs">"output"</span></pre></div></div>
+                <div class="callout callout-info"><span class="callout-icon">🌐</span><div class="callout-body"><div class="callout-title">How It Works</div><p class="callout-text">KlickJS fetches JSON data and automatically displays it in the target element. For jokes and advice, it extracts just the text automatically.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Lesson 13 -->
+        <div class="lesson" data-lesson>
+            <div class="lesson-header" onclick="toggleLesson(this)">
+                <div class="lesson-num">13</div>
+                <div class="lesson-info"><div class="lesson-title">Comments & Debugging</div><div class="lesson-meta"><span>⏱ 2 min</span><span class="tag tag-core">Core</span></div></div>
+                <span class="lesson-arrow">▼</span>
+            </div>
+            <div class="lesson-body">
+                <div class="code-block"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="cc">// This is a comment (ignored by engine)</span>
+<span class="cc"># This is also a comment</span>
+
+<span class="cc">// Log to the KlickJS console</span>
+<span class="ck">log</span> <span class="cs">"Hello from the console!"</span>
+<span class="ck">log</span> <span class="cp">score</span>
+
+<span class="cc">// Show a browser alert</span>
+<span class="ck">alert</span> <span class="cs">"Something happened!"</span></pre></div></div>
+                <div class="callout callout-danger"><span class="callout-icon">🛡️</span><div class="callout-body"><div class="callout-title">Error Handling</div><p class="callout-text">KlickJS <strong>never crashes</strong>. If a command fails, it shows a yellow warning in the console and keeps running the rest of your code. This is the core "Leamon Rule" 🍋</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     ANIMATIONS SHOWCASE
+     ============================================================ -->
+<section class="section" id="animations">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Reference</div>
+        <h2 class="section-title">All 22 <span class="highlight">Animations</span></h2>
+        <p class="section-sub">Click any animation to see it in action. Use with <code>animate "id" NAME</code></p>
+        <div class="anim-grid" id="animShowcase"></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SOUNDS SHOWCASE
+     ============================================================ -->
+<section class="section" id="sounds">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Reference</div>
+        <h2 class="section-title">All 17 <span class="highlight">Sounds</span></h2>
+        <p class="section-sub">Click to preview. Use with <code>play sound NAME</code>. No audio files needed!</p>
+        <div class="sound-grid" id="soundShowcase"></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     TYPO TOLERANCE
+     ============================================================ -->
+<section class="section" id="typos">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> The Leamon Rule 🍋</div>
+        <h2 class="section-title"><span class="highlight">100+</span> Auto-Corrected Typos</h2>
+        <p class="section-sub">KlickJS silently fixes these common mistakes. You don't even need to know — it just works.</p>
+        <div class="typo-grid" id="typoGrid"></div>
+        <div class="callout callout-tip mt-3"><span class="callout-icon">🍋</span><div class="callout-body"><div class="callout-title">Plus These Forgiveness Rules</div><p class="callout-text">• <strong>Case insensitive:</strong> <code>MAKE PAGE</code>, <code>make page</code>, <code>MaKe PaGe</code> all work<br>• <strong>Extra spaces:</strong> <code>set    color   to    red</code> works fine<br>• <strong>String protection:</strong> Text inside <code>"quotes"</code> keeps its original case</p></div></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     COMPLETE COMMAND REFERENCE
+     ============================================================ -->
+<section class="section" id="reference">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Complete Reference</div>
+        <h2 class="section-title">Full Command <span class="highlight">Reference</span></h2>
+        <p class="section-sub">Every command in KlickJS v2.0 in one place.</p>
+        
+        <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="refSearch" placeholder="Search commands... (e.g. button, animate, color)"></div>
+
+        <div id="refContent">
+        <!-- Page -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">📄</span> Page Setup</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>make page titled "T"</td><td>Create page, set title, clear body</td><td>make page titled "App"</td></tr>
+        <tr><td>paint background to C</td><td>Set body background color</td><td>paint background to #1a1a2e</td></tr>
+        <tr><td>set background to C</td><td>Same as paint background</td><td>set background to navy</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Elements -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">➕</span> Creating Elements</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>add text "T" named "id"</td><td>Add text div</td><td>add text "Hello" named "t1"</td></tr>
+        <tr><td>add button "T" named "id"</td><td>Add button</td><td>add button "Go" named "btn"</td></tr>
+        <tr><td>add input named "id"</td><td>Add text input</td><td>add input named "user"</td></tr>
+        <tr><td>add input named "id" type T</td><td>Add typed input</td><td>add input named "age" type number</td></tr>
+        <tr><td>add image "url" named "id"</td><td>Add image</td><td>add image "pic.jpg" named "p"</td></tr>
+        <tr><td>add canvas named "id"</td><td>Add canvas</td><td>add canvas named "draw"</td></tr>
+        <tr><td>add line</td><td>Horizontal divider</td><td>add line</td></tr>
+        <tr><td>add space N</td><td>Vertical spacer</td><td>add space 40</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Styling -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🎨</span> Styling</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>set color to C</td><td>Text color (last element)</td><td>set color to #e94560</td></tr>
+        <tr><td>set font size to N</td><td>Font size</td><td>set font size to 24</td></tr>
+        <tr><td>set width to N</td><td>Element width</td><td>set width to 300</td></tr>
+        <tr><td>set height to N</td><td>Element height</td><td>set height to 200</td></tr>
+        <tr><td>set border to V</td><td>Border style</td><td>set border to 2px solid red</td></tr>
+        <tr><td>set radius to N</td><td>Border radius</td><td>set radius to 12</td></tr>
+        <tr><td>set padding to N</td><td>Inner spacing</td><td>set padding to 20</td></tr>
+        <tr><td>set margin to N</td><td>Outer spacing</td><td>set margin to 10</td></tr>
+        <tr><td>set opacity to N</td><td>Transparency (0-1)</td><td>set opacity to 0.5</td></tr>
+        <tr><td>set color of "id" to C</td><td>Color by ID</td><td>set color of "t1" to blue</td></tr>
+        <tr><td>set background of "id" to C</td><td>Background by ID</td><td>set background of "box" to gold</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Positioning -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">📍</span> Positioning & Layout</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>at center</td><td>Center horizontally</td><td>at center</td></tr>
+        <tr><td>move down N</td><td>Margin top</td><td>move down 30</td></tr>
+        <tr><td>move up N</td><td>Margin bottom</td><td>move up 20</td></tr>
+        <tr><td>move left N</td><td>Margin right</td><td>move left 15</td></tr>
+        <tr><td>move right N</td><td>Margin left</td><td>move right 15</td></tr>
+        <tr><td>fullscreen</td><td>Fill viewport</td><td>fullscreen</td></tr>
+        <tr><td>make a row:</td><td>Horizontal flex container</td><td>make a row:</td></tr>
+        <tr><td>make a column:</td><td>Vertical flex container</td><td>make a column:</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Variables -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🧠</span> Variables & Math</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>remember X as V</td><td>Create variable</td><td>remember score as 0</td></tr>
+        <tr><td>set X to V</td><td>Set variable</td><td>set lives to 3</td></tr>
+        <tr><td>add N to X</td><td>Increment</td><td>add 10 to score</td></tr>
+        <tr><td>subtract N from X</td><td>Decrement</td><td>subtract 1 from lives</td></tr>
+        <tr><td>value of "id"</td><td>Read element value</td><td>value of "input1"</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Content -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">✏️</span> Content Manipulation</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>change "id" to V</td><td>Set text/value</td><td>change "t1" to "New!"</td></tr>
+        <tr><td>append "T" to "id"</td><td>Add to end</td><td>append " more" to "t1"</td></tr>
+        <tr><td>clear "id"</td><td>Empty content</td><td>clear "t1"</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Events -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🖱️</span> Events</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>if "id" is clicked then:</td><td>Click handler</td><td>if "btn" is clicked then:</td></tr>
+        <tr><td>when "id" is clicked then:</td><td>Click (alt syntax)</td><td>when "btn" is clicked then:</td></tr>
+        <tr><td>when key "K" is pressed:</td><td>Keyboard event</td><td>when key " " is pressed:</td></tr>
+        <tr><td>when key pressed "K":</td><td>Keyboard (alt)</td><td>when key pressed "Enter":</td></tr>
+        <tr><td>when "id" is hovered then:</td><td>Mouse enter</td><td>when "box" is hovered then:</td></tr>
+        <tr><td>when "id" is unhovered then:</td><td>Mouse leave</td><td>when "box" is unhovered then:</td></tr>
+        <tr><td>when "id" changes then:</td><td>Input change</td><td>when "input1" changes then:</td></tr>
+        <tr><td>when screen is tapped then:</td><td>Click + touch</td><td>when screen is tapped then:</td></tr>
+        <tr><td>when anywhere is clicked then:</td><td>Body click</td><td>when anywhere is clicked then:</td></tr>
+        <tr><td>when page loads then:</td><td>Runs immediately</td><td>when page loads then:</td></tr>
+        <tr><td>when swipe DIR:</td><td>Touch swipe</td><td>when swipe left:</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Animation -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🎬</span> Animation</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>animate "id" TYPE</td><td>Apply animation</td><td>animate "box" shake</td></tr>
+        <tr><td>animate TYPE</td><td>Animate last element</td><td>animate pulse</td></tr>
+        <tr><td>stop animation on "id"</td><td>Remove animation</td><td>stop animation on "box"</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Sound -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🔊</span> Sound</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>play sound NAME</td><td>Play built-in sound</td><td>play sound ding</td></tr>
+        <tr><td>play sound "URL"</td><td>Play audio file</td><td>play sound "beep.mp3"</td></tr>
+        <tr><td>stop all sounds</td><td>Stop audio context</td><td>stop all sounds</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Loops/Timing -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🔁</span> Loops & Timing</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>repeat N times:</td><td>Loop N times</td><td>repeat 5 times:</td></tr>
+        <tr><td>every N seconds:</td><td>Interval timer</td><td>every 2 seconds:</td></tr>
+        <tr><td>wait N seconds then:</td><td>Delay</td><td>wait 3 seconds then:</td></tr>
+        <tr><td>after N seconds do:</td><td>Delay (alt)</td><td>after 5 seconds do:</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Storage -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">💾</span> Storage</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>save V as "key"</td><td>Save to localStorage</td><td>save "100" as "score"</td></tr>
+        <tr><td>load "key" into "id"</td><td>Load into element</td><td>load "score" into "display"</td></tr>
+        <tr><td>clear saved "key"</td><td>Delete one key</td><td>clear saved "score"</td></tr>
+        <tr><td>clear all saved</td><td>Delete all KlickJS data</td><td>clear all saved</td></tr>
+        </tbody></table></div></div>
+
+        <!-- API -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">🌐</span> API Fetching</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>get data from "url" into "id"</td><td>Fetch JSON</td><td>get data from "url" into "out"</td></tr>
+        <tr><td>get joke into "id"</td><td>Random dad joke</td><td>get joke into "joke"</td></tr>
+        <tr><td>get advice into "id"</td><td>Random advice</td><td>get advice into "tip"</td></tr>
+        </tbody></table></div></div>
+
+        <!-- Visibility -->
+        <div class="ref-group"><div class="ref-group-title"><span class="ref-group-icon">👁️</span> Visibility & Misc</div><div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+        <tr><td>hide "id"</td><td>Hide element</td><td>hide "panel"</td></tr>
+        <tr><td>show "id"</td><td>Show element</td><td>show "panel"</td></tr>
+        <tr><td>toggle "id"</td><td>Toggle visibility</td><td>toggle "panel"</td></tr>
+        <tr><td>focus on "id"</td><td>Focus input</td><td>focus on "search"</td></tr>
+        <tr><td>scroll to top</td><td>Scroll to top</td><td>scroll to top</td></tr>
+        <tr><td>scroll to "id"</td><td>Scroll to element</td><td>scroll to "footer"</td></tr>
+        <tr><td>log "msg"</td><td>Log to console</td><td>log "debug info"</td></tr>
+        <tr><td>alert "msg"</td><td>Browser alert</td><td>alert "Done!"</td></tr>
+        </tbody></table></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     FULL EXAMPLES
+     ============================================================ -->
+<section class="section" id="examples">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Chapter 4</div>
+        <h2 class="section-title">Complete <span class="highlight">Examples</span></h2>
+        <p class="section-sub">Real projects you can copy and run immediately.</p>
+
+        <!-- Example 1: Calculator -->
+        <div class="example-card">
+            <div class="example-header"><div class="example-title">🧮 Calculator <span class="example-badge badge-easy">Easy</span></div></div>
+            <div class="example-desc">A simple addition calculator with styled inputs.</div>
+            <div class="code-block" style="margin:0;border-radius:0;border:none"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">make page titled</span> <span class="cs">"Calculator"</span>
+<span class="ck">paint background to</span> <span class="cs">#2b2b2b</span>
+
+<span class="ck">add text</span> <span class="cs">"🧮 Calculator"</span> <span class="ck">named</span> <span class="cs">"title"</span>
+<span class="ck">set color to</span> <span class="cs">#00ffaa</span>
+<span class="ck">set font size to</span> <span class="cn">28</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+
+<span class="ck">make a row:</span>
+  <span class="ck">add input named</span> <span class="cs">"num1"</span> <span class="ck">type</span> <span class="cp">number</span>
+  <span class="ck">add text</span> <span class="cs">" + "</span> <span class="ck">named</span> <span class="cs">"plus"</span>
+  <span class="ck">set color to</span> <span class="cs">white</span>
+  <span class="ck">set font size to</span> <span class="cn">24</span>
+  <span class="ck">add input named</span> <span class="cs">"num2"</span> <span class="ck">type</span> <span class="cp">number</span>
+
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+<span class="ck">add button</span> <span class="cs">"Calculate"</span> <span class="ck">named</span> <span class="cs">"calc"</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+<span class="ck">add text</span> <span class="cs">"0"</span> <span class="ck">named</span> <span class="cs">"result"</span>
+<span class="ck">set color to</span> <span class="cs">#ffd93d</span>
+<span class="ck">set font size to</span> <span class="cn">48</span>
+<span class="ck">at center</span>
+
+<span class="ck">if</span> <span class="cs">"calc"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">change</span> <span class="cs">"result"</span> <span class="ck">to</span> <span class="ck">value of</span> <span class="cs">"num1"</span> + <span class="ck">value of</span> <span class="cs">"num2"</span>
+  <span class="ck">animate</span> <span class="cs">"result"</span> <span class="cp">pulse</span>
+  <span class="ck">play sound</span> <span class="cp">ding</span></pre></div></div>
+        </div>
+
+        <!-- Example 2: Click Counter -->
+        <div class="example-card">
+            <div class="example-header"><div class="example-title">🔢 Click Counter <span class="example-badge badge-easy">Easy</span></div></div>
+            <div class="example-desc">Track clicks with increment, decrement, and reset buttons.</div>
+            <div class="code-block" style="margin:0;border-radius:0;border:none"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">make page titled</span> <span class="cs">"Counter"</span>
+<span class="ck">paint background to</span> <span class="cs">#16213e</span>
+
+<span class="ck">add text</span> <span class="cs">"0"</span> <span class="ck">named</span> <span class="cs">"count"</span>
+<span class="ck">set color to</span> <span class="cs">#e94560</span>
+<span class="ck">set font size to</span> <span class="cn">120</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">60</span>
+
+<span class="ck">make a row:</span>
+  <span class="ck">add button</span> <span class="cs">"➖"</span> <span class="ck">named</span> <span class="cs">"minus"</span>
+  <span class="ck">add button</span> <span class="cs">"Reset"</span> <span class="ck">named</span> <span class="cs">"reset"</span>
+  <span class="ck">add button</span> <span class="cs">"➕"</span> <span class="ck">named</span> <span class="cs">"plus"</span>
+<span class="ck">at center</span>
+
+<span class="ck">remember</span> <span class="cp">value</span> <span class="ck">as</span> <span class="cn">0</span>
+
+<span class="ck">if</span> <span class="cs">"plus"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">add</span> <span class="cn">1</span> <span class="ck">to</span> <span class="cp">value</span>
+  <span class="ck">change</span> <span class="cs">"count"</span> <span class="ck">to</span> <span class="cp">value</span>
+  <span class="ck">animate</span> <span class="cs">"count"</span> <span class="cp">pulse</span>
+  <span class="ck">play sound</span> <span class="cp">pop</span>
+
+<span class="ck">if</span> <span class="cs">"minus"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">subtract</span> <span class="cn">1</span> <span class="ck">from</span> <span class="cp">value</span>
+  <span class="ck">change</span> <span class="cs">"count"</span> <span class="ck">to</span> <span class="cp">value</span>
+  <span class="ck">animate</span> <span class="cs">"count"</span> <span class="cp">shake</span>
+  <span class="ck">play sound</span> <span class="cp">click</span>
+
+<span class="ck">if</span> <span class="cs">"reset"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">remember</span> <span class="cp">value</span> <span class="ck">as</span> <span class="cn">0</span>
+  <span class="ck">change</span> <span class="cs">"count"</span> <span class="ck">to</span> <span class="cs">"0"</span>
+  <span class="ck">animate</span> <span class="cs">"count"</span> <span class="cp">tada</span>
+  <span class="ck">play sound</span> <span class="cp">ding</span></pre></div></div>
+        </div>
+
+        <!-- Example 3: Fake Dash (Fixed) -->
+        <div class="example-card">
+            <div class="example-header"><div class="example-title">🎮 Fake Geometry Dash <span class="example-badge badge-medium">Medium</span></div></div>
+            <div class="example-desc">A fun demo game using jump animation, sounds, and score tracking. Spacebar or tap to play!</div>
+            <div class="code-block" style="margin:0;border-radius:0;border:none"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">make page titled</span> <span class="cs">"Fake Dash"</span>
+<span class="ck">paint background to</span> <span class="cs">#1a1a3a</span>
+
+<span class="ck">add text</span> <span class="cs">"🎮 Geometry Dash (KlickJS Demo)"</span> <span class="ck">named</span> <span class="cs">"title"</span>
+<span class="ck">set color to</span> <span class="cs">white</span>
+<span class="ck">set font size to</span> <span class="cn">22</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">15</span>
+
+<span class="ck">make a row:</span>
+  <span class="ck">add text</span> <span class="cs">"Jumps: "</span> <span class="ck">named</span> <span class="cs">"lbl"</span>
+  <span class="ck">set color to</span> <span class="cs">#aaa</span>
+  <span class="ck">add text</span> <span class="cs">"0"</span> <span class="ck">named</span> <span class="cs">"score"</span>
+  <span class="ck">set color to</span> <span class="cs">#00ffaa</span>
+  <span class="ck">set font size to</span> <span class="cn">24</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">30</span>
+
+<span class="ck">add text</span> <span class="cs">"🟩"</span> <span class="ck">named</span> <span class="cs">"player"</span>
+<span class="ck">set font size to</span> <span class="cn">80</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+
+<span class="ck">add text</span> <span class="cs">"🔺"</span> <span class="ck">named</span> <span class="cs">"spike"</span>
+<span class="ck">set font size to</span> <span class="cn">50</span>
+<span class="ck">set color to</span> <span class="cs">#ff4444</span>
+<span class="ck">at center</span>
+<span class="ck">hide</span> <span class="cs">"spike"</span>
+<span class="ck">move down</span> <span class="cn">30</span>
+
+<span class="ck">add button</span> <span class="cs">"🚀 TAP TO JUMP"</span> <span class="ck">named</span> <span class="cs">"jumpbtn"</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">30</span>
+
+<span class="ck">add text</span> <span class="cs">"⚠️ Demo - real physics coming in v2.5!"</span> <span class="ck">named</span> <span class="cs">"warn"</span>
+<span class="ck">set color to</span> <span class="cs">#ffd93d</span>
+<span class="ck">set font size to</span> <span class="cn">11</span>
+<span class="ck">at center</span>
+
+<span class="ck">remember</span> <span class="cp">jumps</span> <span class="ck">as</span> <span class="cn">0</span>
+
+<span class="ck">if</span> <span class="cs">"jumpbtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">animate</span> <span class="cs">"player"</span> <span class="cp">jump</span>
+  <span class="ck">play sound</span> <span class="cp">jump</span>
+  <span class="ck">add</span> <span class="cn">1</span> <span class="ck">to</span> <span class="cp">jumps</span>
+  <span class="ck">change</span> <span class="cs">"score"</span> <span class="ck">to</span> <span class="cp">jumps</span>
+  <span class="ck">show</span> <span class="cs">"spike"</span>
+  <span class="ck">animate</span> <span class="cs">"spike"</span> <span class="cp">shake</span>
+
+<span class="ck">when key</span> <span class="cs">" "</span> <span class="ck">is pressed:</span>
+  <span class="ck">animate</span> <span class="cs">"player"</span> <span class="cp">jump</span>
+  <span class="ck">play sound</span> <span class="cp">jump</span>
+  <span class="ck">add</span> <span class="cn">1</span> <span class="ck">to</span> <span class="cp">jumps</span>
+  <span class="ck">change</span> <span class="cs">"score"</span> <span class="ck">to</span> <span class="cp">jumps</span>
+
+<span class="ck">when screen is tapped then:</span>
+  <span class="ck">animate</span> <span class="cs">"player"</span> <span class="cp">jump</span>
+  <span class="ck">play sound</span> <span class="cp">pop</span></pre></div></div>
+        </div>
+
+        <!-- Example 4: API Fetcher -->
+        <div class="example-card">
+            <div class="example-header"><div class="example-title">🌐 Joke & Advice App <span class="example-badge badge-medium">Medium</span></div></div>
+            <div class="example-desc">Fetches real data from the internet using built-in API commands.</div>
+            <div class="code-block" style="margin:0;border-radius:0;border:none"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">make page titled</span> <span class="cs">"Wisdom Generator"</span>
+<span class="ck">paint background to</span> <span class="cs">#1a1a2e</span>
+
+<span class="ck">add text</span> <span class="cs">"💡 Wisdom Generator"</span> <span class="ck">named</span> <span class="cs">"title"</span>
+<span class="ck">set color to</span> <span class="cs">#ffd93d</span>
+<span class="ck">set font size to</span> <span class="cn">28</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">30</span>
+
+<span class="ck">add text</span> <span class="cs">"Click a button for wisdom!"</span> <span class="ck">named</span> <span class="cs">"display"</span>
+<span class="ck">set color to</span> <span class="cs">white</span>
+<span class="ck">set font size to</span> <span class="cn">20</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">40</span>
+
+<span class="ck">make a row:</span>
+  <span class="ck">add button</span> <span class="cs">"🎲 Get Advice"</span> <span class="ck">named</span> <span class="cs">"adviceBtn"</span>
+  <span class="ck">add button</span> <span class="cs">"😂 Get Joke"</span> <span class="ck">named</span> <span class="cs">"jokeBtn"</span>
+<span class="ck">at center</span>
+
+<span class="ck">if</span> <span class="cs">"adviceBtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">get advice into</span> <span class="cs">"display"</span>
+  <span class="ck">animate</span> <span class="cs">"display"</span> <span class="cp">fade in</span>
+  <span class="ck">play sound</span> <span class="cp">ding</span>
+
+<span class="ck">if</span> <span class="cs">"jokeBtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">get joke into</span> <span class="cs">"display"</span>
+  <span class="ck">animate</span> <span class="cs">"display"</span> <span class="cp">slide up</span>
+  <span class="ck">play sound</span> <span class="cp">pop</span></pre></div></div>
+        </div>
+
+        <!-- Example 5: Save/Load -->
+        <div class="example-card">
+            <div class="example-header"><div class="example-title">💾 Persistent Notes <span class="example-badge badge-hard">Advanced</span></div></div>
+            <div class="example-desc">Type a note, save it, and it survives page refresh using localStorage.</div>
+            <div class="code-block" style="margin:0;border-radius:0;border:none"><div class="code-header"><span class="code-lang">KlickJS</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div><div class="code-body"><pre>
+<span class="ck">make page titled</span> <span class="cs">"Sticky Notes"</span>
+<span class="ck">paint background to</span> <span class="cs">#1a1a2e</span>
+
+<span class="ck">add text</span> <span class="cs">"📝 Sticky Notes"</span> <span class="ck">named</span> <span class="cs">"title"</span>
+<span class="ck">set color to</span> <span class="cs">white</span>
+<span class="ck">set font size to</span> <span class="cn">28</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+
+<span class="ck">add input named</span> <span class="cs">"noteInput"</span>
+<span class="ck">set width to</span> <span class="cn">300</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">10</span>
+
+<span class="ck">make a row:</span>
+  <span class="ck">add button</span> <span class="cs">"💾 Save"</span> <span class="ck">named</span> <span class="cs">"saveBtn"</span>
+  <span class="ck">add button</span> <span class="cs">"📂 Load"</span> <span class="ck">named</span> <span class="cs">"loadBtn"</span>
+  <span class="ck">add button</span> <span class="cs">"🗑 Clear"</span> <span class="ck">named</span> <span class="cs">"clearBtn"</span>
+<span class="ck">at center</span>
+<span class="ck">move down</span> <span class="cn">20</span>
+
+<span class="ck">add text</span> <span class="cs">"No note saved yet"</span> <span class="ck">named</span> <span class="cs">"display"</span>
+<span class="ck">set color to</span> <span class="cs">#00ffaa</span>
+<span class="ck">set font size to</span> <span class="cn">20</span>
+<span class="ck">at center</span>
+
+<span class="ck">add text</span> <span class="cs">""</span> <span class="ck">named</span> <span class="cs">"status"</span>
+<span class="ck">set color to</span> <span class="cs">#ffd93d</span>
+<span class="ck">set font size to</span> <span class="cn">13</span>
+<span class="ck">at center</span>
+
+<span class="ck">if</span> <span class="cs">"saveBtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">save</span> <span class="ck">value of</span> <span class="cs">"noteInput"</span> <span class="ck">as</span> <span class="cs">"myNote"</span>
+  <span class="ck">change</span> <span class="cs">"status"</span> <span class="ck">to</span> <span class="cs">"✅ Saved!"</span>
+  <span class="ck">play sound</span> <span class="cp">success</span>
+  <span class="ck">animate</span> <span class="cs">"saveBtn"</span> <span class="cp">pulse</span>
+
+<span class="ck">if</span> <span class="cs">"loadBtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">load</span> <span class="cs">"myNote"</span> <span class="ck">into</span> <span class="cs">"display"</span>
+  <span class="ck">change</span> <span class="cs">"status"</span> <span class="ck">to</span> <span class="cs">"📂 Loaded!"</span>
+  <span class="ck">play sound</span> <span class="cp">ding</span>
+  <span class="ck">animate</span> <span class="cs">"display"</span> <span class="cp">fade in</span>
+
+<span class="ck">if</span> <span class="cs">"clearBtn"</span> <span class="ck">is clicked then:</span>
+  <span class="ck">clear saved</span> <span class="cs">"myNote"</span>
+  <span class="ck">change</span> <span class="cs">"display"</span> <span class="ck">to</span> <span class="cs">"Note deleted"</span>
+  <span class="ck">change</span> <span class="cs">"status"</span> <span class="ck">to</span> <span class="cs">"🗑 Cleared"</span>
+  <span class="ck">play sound</span> <span class="cp">error</span>
+  <span class="ck">animate</span> <span class="cs">"display"</span> <span class="cp">shake</span></pre></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     PLAYGROUND
+     ============================================================ -->
+<section class="section" id="playground">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Try It Live</div>
+        <h2 class="section-title">Interactive <span class="highlight">Playground</span></h2>
+        <p class="section-sub">Write KlickJS code and see results instantly. Requires <code>klick.js</code> loaded on the page.</p>
+        
+        <div class="playground-wrap">
+            <div class="playground-header">
+                <div class="playground-title">💻 Live Editor</div>
+                <button class="playground-run" id="playgroundRun">▶ Run</button>
+            </div>
+            <div class="playground-body">
+                <div class="playground-editor">
+                    <textarea id="playgroundCode" spellcheck="false">make page titled "Test"
+paint background to #1a1a2e
+
+add text "Hello from Playground!" named "t1"
+set color to #e94560
+set font size to 32
+at center
+move down 30
+
+add button "Click Me" named "btn"
+at center
+
+if "btn" is clicked then:
+  change "t1" to "🎉 It works!"
+  animate "t1" tada
+  play sound ding</textarea>
+                </div>
+                <div class="playground-preview">
+                    <iframe id="playgroundPreview"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     CHEATSHEET
+     ============================================================ -->
+<section class="section" id="cheatsheet">
+    <div class="container">
+        <div class="section-badge"><span class="dot"></span> Quick Reference</div>
+        <h2 class="section-title">KlickJS <span class="highlight">Cheatsheet</span></h2>
+        <p class="section-sub">Print this or bookmark it. All commands at a glance.</p>
+
+        <div class="cheat-grid">
+            <div class="cheat-card"><div class="cheat-title">📄 Page</div><ul class="cheat-list">
+                <li>make page titled "T" <span>— Create page</span></li>
+                <li>paint background to C <span>— Set bg</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">➕ Elements</div><ul class="cheat-list">
+                <li>add text "T" named "id" <span>— Text</span></li>
+                <li>add button "T" named "id" <span>— Button</span></li>
+                <li>add input named "id" <span>— Input</span></li>
+                <li>add image "url" named "id" <span>— Image</span></li>
+                <li>add line / add space N <span>— Dividers</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">🎨 Styling</div><ul class="cheat-list">
+                <li>set color to C <span>— Text color</span></li>
+                <li>set font size to N <span>— Font size</span></li>
+                <li>set width/height to N <span>— Dimensions</span></li>
+                <li>set border to V <span>— Border</span></li>
+                <li>set radius to N <span>— Rounding</span></li>
+                <li>set padding/margin to N <span>— Spacing</span></li>
+                <li>set opacity to N <span>— Transparency</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">📍 Position</div><ul class="cheat-list">
+                <li>at center <span>— Center</span></li>
+                <li>move down/up/left/right N <span>— Margin</span></li>
+                <li>fullscreen <span>— Fill viewport</span></li>
+                <li>make a row: <span>— Horizontal flex</span></li>
+                <li>make a column: <span>— Vertical flex</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">🧠 Variables</div><ul class="cheat-list">
+                <li>remember X as V <span>— Create</span></li>
+                <li>add N to X <span>— Increment</span></li>
+                <li>subtract N from X <span>— Decrement</span></li>
+                <li>value of "id" <span>— Read input</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">🖱️ Events</div><ul class="cheat-list">
+                <li>if "id" is clicked then: <span>— Click</span></li>
+                <li>when key "K" is pressed: <span>— Keyboard</span></li>
+                <li>when screen is tapped then: <span>— Touch</span></li>
+                <li>when swipe DIR: <span>— Swipe</span></li>
+                <li>every N seconds: <span>— Timer</span></li>
+                <li>wait N seconds then: <span>— Delay</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">🎬 Animation</div><ul class="cheat-list">
+                <li>animate "id" TYPE <span>— Apply anim</span></li>
+                <li>stop animation on "id" <span>— Remove</span></li>
+                <li><em style="color:var(--text3)">22 types: shake, bounce, jump, pulse, spin, fade in, fade out, slide up/down/left/right, grow, shrink, flip, swing, wobble, flash, rubberband, tada, heartbeat, float, jello</em></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">🔊 Sound</div><ul class="cheat-list">
+                <li>play sound NAME <span>— Built-in</span></li>
+                <li>play sound "url" <span>— Custom</span></li>
+                <li>stop all sounds <span>— Silence</span></li>
+                <li><em style="color:var(--text3)">17 types: beep, click, pop, buzz, ding, error, success, alarm, low, high, blip, boop, coin, laser, explosion, powerup, jump</em></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">💾 Storage & API</div><ul class="cheat-list">
+                <li>save V as "key" <span>— Save</span></li>
+                <li>load "key" into "id" <span>— Load</span></li>
+                <li>clear saved "key" <span>— Delete</span></li>
+                <li>get joke into "id" <span>— Joke API</span></li>
+                <li>get advice into "id" <span>— Advice API</span></li>
+                <li>get data from "url" into "id" <span>— Custom</span></li>
+            </ul></div>
+            <div class="cheat-card"><div class="cheat-title">✏️ Content & Misc</div><ul class="cheat-list">
+                <li>change "id" to V <span>— Set text</span></li>
+                <li>append "T" to "id" <span>— Add text</span></li>
+                <li>clear "id" <span>— Empty</span></li>
+                <li>hide/show/toggle "id" <span>— Visibility</span></li>
+                <li>focus on "id" <span>— Focus input</span></li>
+                <li>scroll to "id" <span>— Scroll</span></li>
+                <li>log "msg" / alert "msg" <span>— Debug</span></li>
+            </ul></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-logo">🍋</div>
+        <h3 style="margin-bottom:8px">KlickJS v2.0</h3>
+        <p class="footer-text">
+            Natural Language DOM Interpreter.<br>
+            Making web development accessible to everyone.
+        </p>
+        <div class="footer-links">
+            <a href="#intro">Introduction</a>
+            <a href="#lessons">Lessons</a>
+            <a href="#reference">Reference</a>
+            <a href="#examples">Examples</a>
+            <a href="#cheatsheet">Cheatsheet</a>
+            <a href="#playground">Playground</a>
+        </div>
+        <div class="footer-credit">
+            Created with ❤️ by <strong>Animesh Bora</strong> (<a href="https://github.com/kaku-dev" target="_blank">@kaku_dev</a>)<br>
+            © 2024 KlickJS — MIT License — Open Source Forever
+        </div>
+    </div>
+</footer>
+
+<!-- Back to Top -->
+<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+(function(){
+    // ==================== NAV TOGGLE ====================
+    const navToggle=document.getElementById('navToggle');
+    const navLinks=document.getElementById('navLinks');
+    navToggle.addEventListener('click',()=>navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+
+    // ==================== SCROLL EFFECTS ====================
+    const navbar=document.getElementById('navbar');
+    const btt=document.getElementById('btt');
+    const progressBar=document.getElementById('progressBar');
+
+    window.addEventListener('scroll',()=>{
+        const s=window.scrollY;
+        navbar.classList.toggle('scrolled',s>50);
+        btt.classList.toggle('show',s>400);
+        const h=document.documentElement.scrollHeight-window.innerHeight;
+        progressBar.style.width=h>0?(s/h*100)+'%':'0%';
+        
+        // Active nav link
+        const sections=document.querySelectorAll('.section,.hero');
+        let current='';
+        sections.forEach(sec=>{
+            if(sec.offsetTop-100<=s)current=sec.id;
+        });
+        navLinks.querySelectorAll('a').forEach(a=>{
+            a.classList.toggle('active',a.getAttribute('href')==='#'+current);
+        });
+    });
+
+    // ==================== LESSON ACCORDION ====================
+    window.toggleLesson=function(header){
+        const lesson=header.parentElement;
+        document.querySelectorAll('.lesson').forEach(l=>{if(l!==lesson)l.classList.remove('open')});
+        lesson.classList.toggle('open');
+    };
+
+    // ==================== COPY CODE ====================
+    window.copyCode=function(btn){
+        const block=btn.closest('.code-block')||btn.closest('.code-body');
+        const pre=block.querySelector('pre');
+        const text=pre?pre.textContent:block.querySelector('.code-body pre').textContent;
+        navigator.clipboard.writeText(text).then(()=>{
+            btn.textContent='✅ Copied!';
+            btn.classList.add('copied');
+            setTimeout(()=>{btn.textContent='📋 Copy';btn.classList.remove('copied')},2000);
+        }).catch(()=>{});
+    };
+
+    // ==================== SEARCH FILTER ====================
+    const refSearch=document.getElementById('refSearch');
+    if(refSearch){
+        refSearch.addEventListener('input',function(){
+            const q=this.value.toLowerCase();
+            document.querySelectorAll('#refContent .ref-group').forEach(group=>{
+                let hasMatch=false;
+                group.querySelectorAll('tbody tr').forEach(row=>{
+                    const match=row.textContent.toLowerCase().includes(q);
+                    row.style.display=match?'':'none';
+                    if(match)hasMatch=true;
+                });
+                group.style.display=hasMatch?'':'none';
+            });
+        });
+    }
+
+    // ==================== ANIMATIONS SHOWCASE ====================
+    const anims=[
+        {name:'shake',emoji:'🫨'},{name:'bounce',emoji:'⬆️'},{name:'jump',emoji:'🦘'},
+        {name:'pulse',emoji:'💗'},{name:'spin',emoji:'🌀'},{name:'fade in',emoji:'👻'},
+        {name:'fade out',emoji:'💨'},{name:'slide up',emoji:'⬆️'},{name:'slide down',emoji:'⬇️'},
+        {name:'slide left',emoji:'⬅️'},{name:'slide right',emoji:'➡️'},{name:'grow',emoji:'🔍'},
+        {name:'shrink',emoji:'🔎'},{name:'flip',emoji:'🔄'},{name:'swing',emoji:'🎭'},
+        {name:'wobble',emoji:'〰️'},{name:'flash',emoji:'⚡'},{name:'rubberband',emoji:'🪢'},
+        {name:'tada',emoji:'🎉'},{name:'heartbeat',emoji:'❤️'},{name:'float',emoji:'🎈'},
+        {name:'jello',emoji:'🍮'}
+    ];
+
+    function renderAnimGrid(containerId){
+        const container=document.getElementById(containerId);
+        if(!container)return;
+        container.innerHTML=anims.map(a=>`
+            <div class="anim-item" onclick="previewAnim(this,'${a.name}')">
+                <div class="anim-emoji">${a.emoji}</div>
+                <div class="anim-name">${a.name}</div>
+            </div>`).join('');
+    }
+    renderAnimGrid('animGrid');
+    renderAnimGrid('animShowcase');
+
+    // CSS animations for preview
+    const animCSS=document.createElement('style');
+    animCSS.textContent=`
+        @keyframes demo-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+        @keyframes demo-bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-20px)}50%{transform:translateY(-12px)}70%{transform:translateY(-16px)}}
+        @keyframes demo-jump{0%{transform:translateY(0) scaleY(1)}15%{transform:translateY(0) scaleY(.8) scaleX(1.1)}30%{transform:translateY(-50px) scaleY(1.1) scaleX(.9)}50%{transform:translateY(-65px)}70%{transform:translateY(-30px)}85%{transform:translateY(0) scaleY(.9) scaleX(1.05)}100%{transform:translateY(0) scaleY(1)}}
+        @keyframes demo-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+        @keyframes demo-spin{100%{transform:rotate(360deg)}}
+        @keyframes demo-fadein{0%{opacity:0}100%{opacity:1}}
+        @keyframes demo-fadeout{0%{opacity:1}100%{opacity:0}}
+        @keyframes demo-slideup{0%{transform:translateY(20px);opacity:0}100%{transform:translateY(0);opacity:1}}
+        @keyframes demo-slidedown{0%{transform:translateY(-20px);opacity:0}100%{transform:translateY(0);opacity:1}}
+        @keyframes demo-slideleft{0%{transform:translateX(20px);opacity:0}100%{transform:translateX(0);opacity:1}}
+        @keyframes demo-slideright{0%{transform:translateX(-20px);opacity:0}100%{transform:translateX(0);opacity:1}}
+        @keyframes demo-grow{0%{transform:scale(1)}100%{transform:scale(1.2)}}
+        @keyframes demo-shrink{0%{transform:scale(1)}100%{transform:scale(.8)}}
+        @keyframes demo-flip{0%{transform:perspective(400px) rotateY(0)}100%{transform:perspective(400px) rotateY(360deg)}}
+        @keyframes demo-swing{20%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(4deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+        @keyframes demo-wobble{0%{transform:translateX(0)}15%{transform:translateX(-20%) rotate(-4deg)}30%{transform:translateX(15%) rotate(3deg)}45%{transform:translateX(-10%) rotate(-2deg)}60%{transform:translateX(5%) rotate(1deg)}75%{transform:translateX(-3%)}100%{transform:translateX(0)}}
+        @keyframes demo-flash{0%,50%,100%{opacity:1}25%,75%{opacity:0}}
+        @keyframes demo-rubberband{0%{transform:scaleX(1)}30%{transform:scaleX(1.25) scaleY(.75)}40%{transform:scaleX(.75) scaleY(1.25)}50%{transform:scaleX(1.15) scaleY(.85)}65%{transform:scaleX(.95) scaleY(1.05)}75%{transform:scaleX(1.05) scaleY(.95)}100%{transform:scaleX(1)}}
+        @keyframes demo-tada{0%{transform:scale(1) rotate(0)}10%,20%{transform:scale(.9) rotate(-3deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(3deg)}40%,60%,80%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+        @keyframes demo-heartbeat{0%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}}
+        @keyframes demo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        @keyframes demo-jello{0%,100%{transform:skew(0)}22%{transform:skew(-10deg,-10deg)}33%{transform:skew(5deg,5deg)}44%{transform:skew(-3deg,-3deg)}55%{transform:skew(1.5deg,1.5deg)}66%{transform:skew(-.7deg,-.7deg)}}
+    `;
+    document.head.appendChild(animCSS);
+
+    const animMap={'shake':'demo-shake .4s','bounce':'demo-bounce .5s','jump':'demo-jump .5s','pulse':'demo-pulse .6s','spin':'demo-spin .8s','fade in':'demo-fadein .6s','fade out':'demo-fadeout .6s','slide up':'demo-slideup .5s','slide down':'demo-slidedown .5s','slide left':'demo-slideleft .5s','slide right':'demo-slideright .5s','grow':'demo-grow .4s','shrink':'demo-shrink .4s','flip':'demo-flip .6s','swing':'demo-swing .6s','wobble':'demo-wobble .7s','flash':'demo-flash .5s','rubberband':'demo-rubberband .7s','tada':'demo-tada .7s','heartbeat':'demo-heartbeat .8s','float':'demo-float 1.5s','jello':'demo-jello .7s'};
+
+    window.previewAnim=function(el,name){
+        const emoji=el.querySelector('.anim-emoji');
+        emoji.style.animation='none';
+        emoji.offsetHeight;
+        emoji.style.animation=animMap[name]||'';
+    };
+
+    // ==================== SOUNDS SHOWCASE ====================
+    const sounds=[
+        {name:'beep',emoji:'🔔'},{name:'click',emoji:'👆'},{name:'pop',emoji:'💥'},
+        {name:'buzz',emoji:'📳'},{name:'ding',emoji:'🛎️'},{name:'error',emoji:'❌'},
+        {name:'success',emoji:'✅'},{name:'alarm',emoji:'🚨'},{name:'low',emoji:'🔉'},
+        {name:'high',emoji:'🔊'},{name:'blip',emoji:'💫'},{name:'boop',emoji:'🫧'},
+        {name:'coin',emoji:'🪙'},{name:'laser',emoji:'🔫'},{name:'explosion',emoji:'💣'},
+        {name:'powerup',emoji:'⚡'},{name:'jump',emoji:'🦘'}
+    ];
+
+    let audioCtx=null;
+    function playDemoSound(name){
+        if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.connect(g);g.connect(audioCtx.destination);
+        const p={beep:{f:800,d:.15,t:'sine'},click:{f:1200,d:.05,t:'square'},pop:{f:600,d:.08,t:'sine'},buzz:{f:200,d:.3,t:'sawtooth'},ding:{f:1400,d:.4,t:'sine'},error:{f:300,d:.5,t:'square'},success:{f:1000,d:.2,t:'sine'},alarm:{f:440,d:.8,t:'sawtooth'},low:{f:150,d:.3,t:'sine'},high:{f:2000,d:.15,t:'sine'},blip:{f:900,d:.1,t:'sine'},boop:{f:400,d:.12,t:'sine'},coin:{f:1200,d:.15,t:'square'},laser:{f:1500,d:.2,t:'sawtooth'},explosion:{f:100,d:.5,t:'sawtooth'},powerup:{f:600,d:.3,t:'sine'},jump:{f:500,d:.15,t:'sine'}};
+        const s=p[name]||p.beep;
+        o.type=s.t;o.frequency.setValueAtTime(s.f,audioCtx.currentTime);
+        if(name==='coin'){o.frequency.setValueAtTime(988,audioCtx.currentTime);o.frequency.setValueAtTime(1319,audioCtx.currentTime+.07)}
+        if(name==='powerup')o.frequency.exponentialRampToValueAtTime(1200,audioCtx.currentTime+s.d);
+        if(name==='laser')o.frequency.exponentialRampToValueAtTime(200,audioCtx.currentTime+s.d);
+        if(name==='jump'){o.frequency.exponentialRampToValueAtTime(800,audioCtx.currentTime+.08);o.frequency.exponentialRampToValueAtTime(400,audioCtx.currentTime+s.d)}
+        g.gain.setValueAtTime(.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+s.d);
+        o.start(audioCtx.currentTime);o.stop(audioCtx.currentTime+s.d);
+    }
+
+    function renderSoundGrid(containerId){
+        const c=document.getElementById(containerId);
+        if(!c)return;
+        c.innerHTML=sounds.map(s=>`
+            <div class="sound-item" onclick="playDemoSound('${s.name}')">
+                <div class="sound-emoji">${s.emoji}</div>
+                <div class="sound-name">${s.name}</div>
+            </div>`).join('');
+    }
+    renderSoundGrid('soundGrid');
+    renderSoundGrid('soundShowcase');
+    window.playDemoSound=playDemoSound;
+
+    // ==================== TYPO MAP ====================
+    const typos=[
+        ['colr','color'],['bakground','background'],['btn','button'],['tex','text'],
+        ['inpt','input'],['clk','click'],['anim','animate'],['fonr','font'],
+        ['sze','size'],['tital','titled'],['nmber','number'],['pasword','password'],
+        ['canva','canvas'],['chnge','change'],['rember','remember'],['repat','repeat'],
+        ['evry','every'],['secnd','second'],['swpe','swipe'],['fulscreen','fullscreen'],
+        ['centr','center'],['sav','save'],['lod','load'],['ply','play'],
+        ['sond','sound'],['colum','column'],['fech','fetch'],['mak','make'],
+        ['pag','page'],['nmed','named'],['whn','when'],['hde','hide'],
+        ['shwo','show'],['mov','move'],['dwn','down'],['wat','wait'],
+        ['bg','background'],['txt','text'],['buton','button'],['clik','click'],
+        ['colour','color'],['imput','input'],['titl','titled'],['passwrd','password'],
+        ['remeber','remember'],['repaet','repeat'],['evrey','every'],['backgrond','background']
+    ];
+    const typoGrid=document.getElementById('typoGrid');
+    if(typoGrid){
+        typoGrid.innerHTML=typos.map(([w,r])=>`
+            <div class="typo-item">
+                <span class="typo-wrong">${w}</span>
+                <span class="typo-arrow">→</span>
+                <span class="typo-right">${r}</span>
+            </div>`).join('');
+    }
+
+    // ==================== PLAYGROUND ====================
+    const playgroundRun=document.getElementById('playgroundRun');
+    const playgroundCode=document.getElementById('playgroundCode');
+    const playgroundPreview=document.getElementById('playgroundPreview');
+
+    function runPlayground(){
+        if(typeof Klick==='undefined'){
+            alert('⚠️ klick.js not loaded! Place klick.js in the same folder as this HTML file.');
+            return;
+        }
+        const doc=playgroundPreview.contentDocument;
+        doc.open();
+        doc.write('<!DOCTYPE html><html><head></head><body></body></html>');
+        doc.close();
+        setTimeout(()=>Klick.run(playgroundCode.value,playgroundPreview),20);
+    }
+
+    if(playgroundRun)playgroundRun.addEventListener('click',runPlayground);
+
+    // Tab support in playground
+    if(playgroundCode){
+        playgroundCode.addEventListener('keydown',e=>{
+            if(e.key==='Tab'){e.preventDefault();const s=playgroundCode.selectionStart;playgroundCode.value=playgroundCode.value.substring(0,s)+'  '+playgroundCode.value.substring(playgroundCode.selectionEnd);playgroundCode.selectionStart=playgroundCode.selectionEnd=s+2}
+            if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runPlayground();
+        });
+        // Auto-run on load
+        setTimeout(runPlayground,500);
+    }
+})();
+</script>
+</body>
+</html>
